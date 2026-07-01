@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAPHY - Advanced Security Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <h1>CAPHY</h1>
+        <div class="header-controls">
+            <div class="status-indicator">
+                <span>System Status:</span>
+                <div class="status-dot" id="system-status"></div>
+                <span id="status-text">Initializing</span>
+            </div>
+            <div class="status-indicator">
+                <span>Connected Cameras:</span>
+                <span id="camera-count" style="color: #00cc00; font-weight: bold; font-size: 16px;">0</span>
+            </div>
+            <button class="btn-settings" onclick="toggleSettings()">System Configuration</button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+        <!-- SIDEBAR (WIDGET PANEL) -->
+        <div class="sidebar">
+            <h2>Available Widgets</h2>
+            <div class="widget-list">
+                <div class="widget-item" draggable="true" data-widget-type="camera">
+                    Camera Feed
+                </div>
+                <div class="widget-item" draggable="true" data-widget-type="status">
+                    System Status
+                </div>
+                <div class="widget-item" draggable="true" data-widget-type="records">
+                    Recording History
+                </div>
+                <div class="widget-item" draggable="true" data-widget-type="camera-status">
+                    Camera Status
+                </div>
+                <div class="widget-item" draggable="true" data-widget-type="motion">
+                    Motion Detection
+                </div>
+                <div class="widget-item" draggable="true" data-widget-type="alerts">
+                    System Alerts
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD AREA -->
+        <div class="dashboard" id="dashboard">
+            <div class="empty-state">
+                <div class="empty-state-text">
+                    Drag widgets from the left panel to start monitoring<br>
+                    Configure cameras and database in System Configuration first
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-content">
+            <div class="settings-header">
+                <h2>System Configuration</h2>
+                <button class="settings-close" onclick="toggleSettings()">×</button>
+            </div>
+
+            <!-- DATABASE CONFIGURATION -->
+            <div class="settings-section">
+                <h3>Database Configuration</h3>
+                <!-- TODO: Connect to multiple database types (MySQL, PostgreSQL, MongoDB, etc.) -->
+                <!-- This section will store database credentials and connection details -->
+                <!-- Future update: Add database connection testing and validation -->
+                <div class="form-group">
+                    <div class="form-item">
+                        <label>Database Type</label>
+                        <select id="dbType" onchange="updateDatabaseFields()">
+                            <option value="mysql">MySQL</option>
+                            <option value="postgres">PostgreSQL</option>
+                            <option value="mongodb">MongoDB</option>
+                            <option value="sqlite">SQLite</option>
+                        </select>
+                        <div class="form-comment">Select your database system - TODO: Add connection pooling support</div>
+                    </div>
+                    <div class="form-item">
+                        <label>Database Name</label>
+                        <input type="text" id="dbName" placeholder="caphy_security">
+                        <div class="form-comment">TODO: Validate database exists and has required tables</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-item">
+                        <label>Host/Server Address</label>
+                        <input type="text" id="dbHost" placeholder="localhost">
+                        <div class="form-comment">IP address or hostname - TODO: Add DNS resolution support</div>
+                    </div>
+                    <div class="form-item">
+                        <label>Port</label>
+                        <input type="number" id="dbPort" placeholder="3306">
+                        <div class="form-comment">Database port number - TODO: Auto-detect based on DB type</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-item">
+                        <label>Username</label>
+                        <input type="text" id="dbUser" placeholder="admin">
+                        <div class="form-comment">TODO: Support environment variables for security</div>
+                    </div>
+                    <div class="form-item">
+                        <label>Password</label>
+                        <input type="password" id="dbPassword">
+                        <div class="form-comment">TODO: Encrypt password before storing</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CAMERA CONFIGURATION -->
+            <div class="settings-section">
+                <h3>Camera Configuration</h3>
+                <!-- TODO: Support multiple camera protocols (RTSP, MJPEG, HTTP, WebRTC) -->
+                <!-- Future update: Add camera auto-discovery feature -->
+                <!-- TODO: Implement camera health check and reconnection logic -->
+                <div class="form-group">
+                    <div class="form-item">
+                        <label>Camera Name</label>
+                        <input type="text" id="cameraName" placeholder="Main Entrance">
+                        <div class="form-comment">Descriptive name for this camera location</div>
+                    </div>
+                    <div class="form-item">
+                        <label>Camera Type</label>
+                        <select id="cameraType">
+                            <option value="rtsp">RTSP Stream</option>
+                            <option value="mjpeg">MJPEG Stream</option>
+                            <option value="http">HTTP Feed</option>
+                            <option value="webrtc">WebRTC</option>
+                        </select>
+                        <div class="form-comment">TODO: Auto-detect camera type</div>
+                    </div>
+                </div>
+                <div class="form-group full">
+                    <div class="form-item">
+                        <label>Stream URL</label>
+                        <input type="text" id="cameraUrl" placeholder="rtsp://192.168.1.100:554/stream">
+                        <div class="form-comment">Full URL to camera stream - TODO: Test connectivity before saving</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-item">
+                        <label>Username (if required)</label>
+                        <input type="text" id="cameraUser">
+                        <div class="form-comment">Camera authentication user - TODO: Support token-based auth</div>
+                    </div>
+                    <div class="form-item">
+                        <label>Password (if required)</label>
+                        <input type="password" id="cameraPassword">
+                        <div class="form-comment">TODO: Encrypt credentials</div>
+                    </div>
+                </div>
+                <button class="btn-save" onclick="addCamera()">Add Camera</button>
+
+                <!-- Added Cameras List -->
+                <div class="camera-list" id="cameraList"></div>
+            </div>
+
+            <!-- AI/ML CONFIGURATION -->
+            <div class="settings-section">
+                <h3>AI & Analytics Configuration</h3>
+                <!-- TODO: Support multiple AI providers (TensorFlow, OpenVINO, NVIDIA, YOLOv8, etc.) -->
+                <!-- TODO: Add model selection and custom model upload -->
+                <!-- Future update: Real-time model performance monitoring -->
+                <div class="form-group">
+                    <div class="form-item">
+                        <label>AI Service Provider</label>
+                        <select id="aiProvider">
+                            <option value="local">Local Processing (OpenVINO)</option>
+                            <option value="tensorflow">TensorFlow Lite</option>
+                            <option value="yolov8">YOLOv8</option>
+                            <option value="custom">Custom API</option>
+                        </select>
+                        <div class="form-comment">Choose AI model/framework - TODO: Add model marketplace</div>
+                    </div>
+                    <div class="form-item">
+                        <label>Detection Model</label>
+                        <select id="detectionModel">
+                            <option value="person">Person Detection</option>
+                            <option value="vehicle">Vehicle Detection</option>
+                            <option value="face">Face Detection</option>
+                            <option value="custom">Custom Model</option>
+                        </select>
+                        <div class="form-comment">TODO: Support multiple concurrent models</div>
+                    </div>
+                </div>
+                <div class="form-group full">
+                    <div class="form-item">
+                        <label>AI Service Endpoint (for custom API)</label>
+                        <input type="text" id="aiEndpoint" placeholder="http://ai-server:5000/detect">
+                        <div class="form-comment">TODO: Add endpoint health monitoring and failover support</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-item">
+                        <label>Confidence Threshold (%)</label>
+                        <input type="number" id="aiThreshold" min="0" max="100" value="75">
+                        <div class="form-comment">Minimum confidence to trigger alerts - TODO: Per-model threshold support</div>
+                    </div>
+                    <div class="form-item">
+                        <label>Processing Mode</label>
+                        <select id="processingMode">
+                            <option value="realtime">Real-time</option>
+                            <option value="batch">Batch Processing</option>
+                            <option value="scheduled">Scheduled</option>
+                        </select>
+                        <div class="form-comment">TODO: Optimize based on CPU/GPU availability</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SYSTEM CUSTOMIZATION -->
+            <div class="settings-section">
+                <h3>System Customization</h3>
+                <!-- TODO: Add user roles and permissions system -->
+                <!-- Future update: Multi-user support with activity logs -->
+                <div class="form-group full">
+                    <div class="form-item">
+                        <label>System Name</label>
+                        <input type="text" id="systemName" placeholder="CAPHY Security System">
+                        <div class="form-comment">Display name for this CAPHY instance</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-item">
+                        <label>Recording Storage Location</label>
+                        <input type="text" id="storagePath" placeholder="/mnt/security/recordings">
+                        <div class="form-comment">TODO: Support cloud storage (AWS S3, Azure Blob) and local backup</div>
+                    </div>
+                    <div class="form-item">
+                        <label>Max Storage (GB)</label>
+                        <input type="number" id="maxStorage" placeholder="500">
+                        <div class="form-comment">TODO: Auto-cleanup old recordings based on retention policy</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-item">
+                        <label>Retention Days</label>
+                        <input type="number" id="retentionDays" placeholder="30">
+                        <div class="form-comment">How long to keep recordings - TODO: Implement archive tier</div>
+                    </div>
+                    <div class="form-item">
+                        <label>Alert Email</label>
+                        <input type="email" id="alertEmail" placeholder="admin@example.com">
+                        <div class="form-comment">TODO: Support multiple recipients and notification templates</div>
+                    </div>
+                </div>
+                <div class="form-group full">
+                    <div class="form-item">
+                        <label>System Notes</label>
+                        <textarea id="systemNotes" placeholder="Add any custom notes or configuration details..."></textarea>
+                        <div class="form-comment">TODO: Add configuration version control and backup</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-save" onclick="saveConfiguration()">Save All Configuration</button>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
